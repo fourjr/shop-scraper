@@ -9,7 +9,7 @@
 ################################################################################
 # Create a stage for building the application.
 ARG GO_VERSION=1.27.4
-FROM --platform=$BUILDPLATFORM golang:${GO_VERSION} AS build
+FROM --platform=$BUILDPLATFORM registry.redhat.io/rhel9/go-toolset:${GO_VERSION} AS build
 WORKDIR /src
 
 # Download dependencies as a separate step to take advantage of Docker's caching.
@@ -17,8 +17,8 @@ WORKDIR /src
 # Leverage bind mounts to go.sum and go.mod to avoid having to copy them into
 # the container.
 RUN --mount=type=cache,target=/go/pkg/mod/ \
-    --mount=type=bind,source=go.sum,target=go.sum \
-    --mount=type=bind,source=go.mod,target=go.mod \
+    --mount=type=bind,source=go.sum,target=/src/go.sum \
+    --mount=type=bind,source=go.mod,target=/src/go.mod \
     go mod download -x
 
 # This is the architecture you're building for, which is passed in by the builder.
@@ -30,7 +30,7 @@ ARG TARGETARCH
 # Leverage a bind mount to the current directory to avoid having to copy the
 # source code into the container.
 RUN --mount=type=cache,target=/go/pkg/mod/ \
-    --mount=type=bind,target=. \
+    --mount=type=bind,target=/src \
     CGO_ENABLED=0 GOARCH=$TARGETARCH go build -buildvcs=false -o /bin/server .
 
 ################################################################################
