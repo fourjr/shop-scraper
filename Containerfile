@@ -9,7 +9,7 @@
 ################################################################################
 # Create a stage for building the application.
 ARG GO_VERSION=1.27.4
-FROM --platform=$BUILDPLATFORM registry.redhat.io/rhel9/go-toolset:${GO_VERSION} AS build
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/golang:${GO_VERSION} AS build
 WORKDIR /src
 
 # Download dependencies as a separate step to take advantage of Docker's caching.
