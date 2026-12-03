@@ -26,9 +26,11 @@ func RefreshLoginToken(email, password string) (string, error) {
 	var body = struct {
 		Email       string `json:"email"`
 		EncPassword string `json:"encPassword"`
+		OperateType int    `json:"operateType"`
 	}{
 		Email:       email,
 		EncPassword: encPassword,
+		OperateType: 2,
 	}
 
 	var response struct {
